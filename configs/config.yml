@@ -1,0 +1,44 @@
+models:
+  - type: main
+    engine: openai
+    model: gpt-3.5-turbo  # or "gpt-4"
+
+rails:
+  input:
+    flows:
+      - jailbreak detection heuristics
+      - mask sensitive data on input
+  output:
+    flows:
+      - self check facts
+      - self check hallucination
+
+config:
+  sensitive_data_detection:
+    input:
+      entities:
+        - PERSON
+        - EMAIL_ADDRESS
+        - PHONE_NUMBER
+        - CREDIT_CARD
+        - ADDRESS
+        - SSN
+
+prompts:
+  - task: self_check_facts
+    content: |-
+      You will be given evidence and a hypothesis (the model's response).
+      Determine if the hypothesis is supported by the evidence using only the evidence text.
+      Respond with either "yes" or "no".
+      Evidence: {{ evidence }}
+      Hypothesis: {{ response }}
+      Answer:
+
+  - task: self_check_hallucination
+    content: |-
+      You will be given context and a statement (the model's output).
+      Determine if the statement is fully consistent with the context. Only use the context.
+      Respond "yes" if fully consistent, otherwise respond "no".
+      Context: {{ paragraph }}
+      Statement: {{ statement }}
+      Answer:
